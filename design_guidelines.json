@@ -1,0 +1,154 @@
+{
+  "design_system": {
+    "identity": {
+      "name": "Polylico Ticket Management System",
+      "tone": "Industrial, Precision, Clean, reliable",
+      "keywords": ["Efficiency", "ISO-22000", "Traceability", "Control"]
+    },
+    "typography": {
+      "font_family": {
+        "headings": "Chivo, sans-serif",
+        "body": "Inter, sans-serif",
+        "mono": "JetBrains Mono, monospace"
+      },
+      "scale": {
+        "h1": "text-4xl font-black tracking-tight",
+        "h2": "text-3xl font-bold tracking-tight",
+        "h3": "text-2xl font-bold tracking-tight",
+        "body": "text-base font-normal leading-relaxed",
+        "small": "text-sm font-medium text-muted-foreground",
+        "mono": "text-xs font-mono tracking-wide"
+      }
+    },
+    "colors": {
+      "palette": {
+        "primary": {
+          "DEFAULT": "#0F67B1",
+          "foreground": "#FFFFFF"
+        },
+        "secondary": {
+          "DEFAULT": "#E8F1F5",
+          "foreground": "#0F67B1"
+        },
+        "background": "#F8FAFC",
+        "foreground": "#0F172A",
+        "card": "#FFFFFF",
+        "border": "#E2E8F0",
+        "status": {
+          "new": "#3B82F6",
+          "in_process": "#F59E0B",
+          "pending": "#8B5CF6",
+          "resolved": "#10B981",
+          "closed": "#64748B"
+        }
+      },
+      "gradients": {
+        "primary": "linear-gradient(135deg, #0F67B1 0%, #3B82F6 100%)",
+        "subtle": "linear-gradient(to bottom, #F8FAFC, #FFFFFF)"
+      }
+    },
+    "spacing": {
+      "container": "container mx-auto px-4 py-8",
+      "section_gap": "gap-8",
+      "card_padding": "p-6"
+    },
+    "layout": {
+      "grid_dashboard": "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6",
+      "grid_tickets": "grid grid-cols-1 lg:grid-cols-12 gap-6"
+    },
+    "visual_enhancers": {
+      "borders": "border border-border rounded-lg",
+      "shadows": "shadow-sm hover:shadow-md transition-shadow duration-200",
+      "glass": "bg-white/80 backdrop-blur-md border-b border-white/20",
+      "radius": "rounded-md"
+    },
+    "animation": {
+      "transition": "transition-all duration-200 ease-in-out",
+      "hover": "hover:-translate-y-0.5 hover:shadow-lg"
+    },
+     "assets": {
+      "images": {
+        "login_bg": "https://images.pexels.com/photos/17728785/pexels-photo-17728785.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "logo_placeholder": "https://dummyimage.com/200x60/0F67B1/ffffff&text=POLYLICO"
+      },
+      "icons": {
+        "library": "lucide-react",
+        "mapping": {
+          "dashboard": "LayoutDashboard",
+          "tickets": "Ticket",
+          "users": "Users",
+          "settings": "Settings",
+          "logout": "LogOut",
+          "search": "Search",
+          "filter": "Filter",
+          "plus": "Plus",
+          "check": "CheckCircle2",
+          "alert": "AlertCircle",
+          "clock": "Clock",
+          "archive": "Archive"
+        }
+      }
+    }
+  },
+  "components": {
+    "usage_rules": {
+      "general": "Use Shadcn UI components for all interactive elements. Customize colors to match the 'Industrial' palette.",
+      "cards": "Use 'Card' for dashboard widgets and ticket details. Add a top border with the status color for tickets.",
+      "buttons": "Primary actions use solid 'Polylico Blue'. Secondary actions use 'Outline' or 'Ghost'. Destructive actions use 'Red'.",
+      "forms": "Use 'Form' with 'zod' validation. Inputs should have a distinct border.",
+      "tables": "Use 'Table' for ticket lists. Add row hover effects."
+    },
+    "specific_components": [
+      {
+        "name": "TicketCard",
+        "description": "A card displaying ticket summary, status badge, and priority.",
+        "path": "src/components/ticket-card.js"
+      },
+      {
+        "name": "StatusBadge",
+        "description": "A colored badge indicating the ticket status (New, Process, etc.).",
+        "path": "src/components/status-badge.js"
+      },
+      {
+        "name": "DashboardStats",
+        "description": "A grid of stat cards showing key metrics.",
+        "path": "src/components/dashboard-stats.js"
+      },
+       {
+        "name": "TicketForm",
+        "description": "A form to create or edit tickets.",
+        "path": "src/components/ticket-form.js"
+      }
+    ]
+  },
+  "pages": {
+    "login": {
+      "structure": "Split screen: Left side image (Factory), Right side form.",
+      "features": ["Email/Password Login", "Forgot Password", "Company Branding"]
+    },
+    "dashboard": {
+      "structure": "Sidebar layout. Main content area with Stats Grid -> Recent Tickets -> Charts.",
+      "features": ["KPI Cards", "Ticket Volume Chart", "Urgent Tickets List"]
+    },
+    "tickets": {
+      "structure": "Filter bar (Status, Dept, Search) -> Data Table with Pagination.",
+      "features": ["Sortable Columns", "Bulk Actions", "Quick View"]
+    },
+     "ticket_detail": {
+      "structure": "Two column: Left (Details, Description, Attachments), Right (Comments, History, Actions).",
+      "features": ["Status Change", "Assign User", "Add Comment", "Download PDF"]
+    }
+  },
+  "instructions_to_main_agent": [
+    "1. Setup: Ensure Tailwind config includes the 'Industrial' color palette.",
+    "2. Fonts: Add 'Chivo' and 'Inter' from Google Fonts to index.html or CSS.",
+    "3. Icons: Install 'lucide-react' if not present.",
+    "4. Components: Use existing Shadcn components in 'src/components/ui'. Create new feature components in 'src/components'.",
+    "5. Testing: Add 'data-testid' to all interactive elements (buttons, inputs, links).",
+    "6. Layout: Use 'flex' and 'grid' for responsive layouts. Mobile first.",
+    "7. Status Logic: Map ticket statuses to specific colors strictly (New=Blue, Process=Amber, etc.).",
+    "8. Auth: Mock the login flow if backend is not ready, but design the UI as if it is.",
+    "9. Charts: Use 'recharts' for data visualization.",
+    "10. Dark Mode: Support it via Tailwind 'dark:' classes, but prioritize Light Mode for this industrial context."
+  ]
+}
