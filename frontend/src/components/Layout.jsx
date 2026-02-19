@@ -68,7 +68,7 @@ const Layout = () => {
               <img 
                 src={POLYLICO_LOGO} 
                 alt="Polylico Logo" 
-                className="h-12 object-contain mb-2"
+                className="h-16 object-contain mb-2"
               />
               <p className="text-[10px] text-slate-500 uppercase tracking-wider">
                 Sistema de Tickets
