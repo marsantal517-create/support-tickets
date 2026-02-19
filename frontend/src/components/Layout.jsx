@@ -23,7 +23,7 @@ import {
   Building2
 } from "lucide-react";
 
-const POLYLICO_LOGO = "https://drive.google.com/uc?export=view&id=1iFyWkY2DkycoRD5XmdVzJboySbwk1uwB";
+const POLYLICO_LOGO = "/polylico-logo.png";
 
 const Layout = () => {
   const { user, logout, isAdmin } = useAuth();

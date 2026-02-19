@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { toast } from "sonner";
 import { Loader2, Mail, Lock } from "lucide-react";
 
-const POLYLICO_LOGO = "https://drive.google.com/uc?export=view&id=1iFyWkY2DkycoRD5XmdVzJboySbwk1uwB";
+const POLYLICO_LOGO = "/polylico-logo.png";
 
 const LoginPage = () => {
   const [email, setEmail] = useState("");
