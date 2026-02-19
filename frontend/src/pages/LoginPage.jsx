@@ -47,7 +47,7 @@ const LoginPage = () => {
             <img 
               src={POLYLICO_LOGO} 
               alt="Polylico Logo" 
-              className="h-24 object-contain mb-2"
+              className="h-32 object-contain mb-4"
             />
             <p className="text-white/80 text-sm">Fábrica de bolsas y películas de polietileno</p>
           </div>
@@ -81,7 +81,7 @@ const LoginPage = () => {
             <img 
               src={POLYLICO_LOGO} 
               alt="Polylico Logo" 
-              className="h-12 object-contain mx-auto mb-2"
+              className="h-16 object-contain mx-auto mb-2"
             />
             <p className="text-slate-500 text-sm">Sistema de Gestión de Tickets</p>
           </div>

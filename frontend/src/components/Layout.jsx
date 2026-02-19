@@ -63,14 +63,14 @@ const Layout = () => {
       >
         <div className="flex flex-col h-full">
           {/* Logo */}
-          <div className="p-6 border-b border-slate-200">
+          <div className="p-5 border-b border-slate-200">
             <div className="flex flex-col items-center">
               <img 
                 src={POLYLICO_LOGO} 
                 alt="Polylico Logo" 
-                className="h-16 object-contain mb-2"
+                className="h-20 object-contain"
               />
-              <p className="text-[10px] text-slate-500 uppercase tracking-wider">
+              <p className="text-[10px] text-slate-500 uppercase tracking-wider mt-2">
                 Sistema de Tickets
               </p>
             </div>
