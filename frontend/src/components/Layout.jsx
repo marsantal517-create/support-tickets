@@ -19,10 +19,11 @@ import {
   Menu,
   X,
   Plus,
-  Factory,
   ChevronDown,
   Building2
 } from "lucide-react";
+
+const POLYLICO_LOGO = "https://drive.google.com/uc?export=view&id=1iFyWkY2DkycoRD5XmdVzJboySbwk1uwB";
 
 const Layout = () => {
   const { user, logout, isAdmin } = useAuth();
@@ -63,18 +64,15 @@ const Layout = () => {
         <div className="flex flex-col h-full">
           {/* Logo */}
           <div className="p-6 border-b border-slate-200">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[#0F67B1] rounded-lg flex items-center justify-center">
-                <Factory className="h-6 w-6 text-white" />
-              </div>
-              <div>
-                <h1 className="text-xl font-black text-[#0F67B1] font-['Chivo'] tracking-tight">
-                  POLYLICO
-                </h1>
-                <p className="text-[10px] text-slate-500 uppercase tracking-wider">
-                  Sistema de Tickets
-                </p>
-              </div>
+            <div className="flex flex-col items-center">
+              <img 
+                src={POLYLICO_LOGO} 
+                alt="Polylico Logo" 
+                className="h-12 object-contain mb-2"
+              />
+              <p className="text-[10px] text-slate-500 uppercase tracking-wider">
+                Sistema de Tickets
+              </p>
             </div>
           </div>
 

@@ -6,7 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { toast } from "sonner";
-import { Loader2, Mail, Lock, Factory } from "lucide-react";
+import { Loader2, Mail, Lock } from "lucide-react";
+
+const POLYLICO_LOGO = "https://drive.google.com/uc?export=view&id=1iFyWkY2DkycoRD5XmdVzJboySbwk1uwB";
 
 const LoginPage = () => {
   const [email, setEmail] = useState("");
@@ -42,10 +44,11 @@ const LoginPage = () => {
         <div className="absolute inset-0 bg-gradient-to-br from-[#0F67B1]/80 to-[#0F67B1]/40"></div>
         <div className="relative z-10 flex flex-col justify-between p-12 text-white">
           <div>
-            <div className="flex items-center gap-3 mb-2">
-              <Factory className="h-10 w-10" />
-              <span className="text-3xl font-black tracking-tight font-['Chivo']">POLYLICO</span>
-            </div>
+            <img 
+              src={POLYLICO_LOGO} 
+              alt="Polylico Logo" 
+              className="h-16 object-contain mb-2"
+            />
             <p className="text-white/80 text-sm">Fábrica de bolsas y películas de polietileno</p>
           </div>
           <div className="space-y-6">
@@ -75,10 +78,11 @@ const LoginPage = () => {
         <div className="w-full max-w-md">
           {/* Mobile Logo */}
           <div className="lg:hidden text-center mb-8">
-            <div className="flex items-center justify-center gap-2 mb-2">
-              <Factory className="h-8 w-8 text-[#0F67B1]" />
-              <span className="text-2xl font-black text-[#0F67B1] font-['Chivo']">POLYLICO</span>
-            </div>
+            <img 
+              src={POLYLICO_LOGO} 
+              alt="Polylico Logo" 
+              className="h-12 object-contain mx-auto mb-2"
+            />
             <p className="text-slate-500 text-sm">Sistema de Gestión de Tickets</p>
           </div>
 
