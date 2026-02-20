@@ -803,10 +803,15 @@ logger = logging.getLogger(__name__)
 
 @app.on_event("startup")
 async def startup_event():
-    await init_admin_user()
-    await init_sample_data()
-    logger.info("Sistema de Tickets Polylico iniciado")
+    try:
+        await init_admin_user()
+        await init_sample_data()
+        logger.info("Sistema de Tickets Polylico iniciado")
+    except Exception as e:
+        logger.error(f"Error during startup: {e}")
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
-    client.close()
+    global client
+    if client:
+        client.close()
