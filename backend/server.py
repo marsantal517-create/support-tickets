@@ -416,12 +416,13 @@ async def delete_user(user_id: str, admin: dict = Depends(get_admin_user)):
 # Ticket Routes
 @api_router.post("/tickets", response_model=TicketResponse)
 async def create_ticket(ticket_data: TicketCreate, user: dict = Depends(get_current_user)):
+    database = get_db()
     ticket_number = await generate_ticket_number()
     priority = get_priority_from_category(ticket_data.category)
     
     assigned_to = None
     if ticket_data.assigned_to:
-        assigned_user = await db.users.find_one({"id": ticket_data.assigned_to}, {"_id": 0, "password": 0})
+        assigned_user = await database.users.find_one({"id": ticket_data.assigned_to}, {"_id": 0, "password": 0})
         if assigned_user:
             assigned_to = {"id": assigned_user["id"], "name": assigned_user["name"], "email": assigned_user["email"], "department": assigned_user["department"]}
     
@@ -450,7 +451,7 @@ async def create_ticket(ticket_data: TicketCreate, user: dict = Depends(get_curr
         ]
     }
     
-    await db.tickets.insert_one(ticket)
+    await database.tickets.insert_one(ticket)
     ticket.pop("_id", None)
     return TicketResponse(**ticket)
 
