@@ -35,8 +35,11 @@ const NewTicketPage = () => {
   const { user, token, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [users, setUsers] = useState([]);
+  const [sistemasUsers, setSistemasUsers] = useState([]);
   const [adminMode, setAdminMode] = useState(false);
+  
+  // Check if user is from Sistemas department
+  const isSistemas = user?.department === "Sistemas" || isAdmin;
   
   const [formData, setFormData] = useState({
     title: "",
@@ -55,19 +58,19 @@ const NewTicketPage = () => {
   });
 
   useEffect(() => {
-    if (isAdmin) {
-      fetchUsers();
+    if (isSistemas) {
+      fetchSistemasUsers();
     }
-  }, [isAdmin]);
+  }, [isSistemas]);
 
-  const fetchUsers = async () => {
+  const fetchSistemasUsers = async () => {
     try {
-      const response = await axios.get(`${API}/users/active`, {
+      const response = await axios.get(`${API}/users/sistemas`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setUsers(response.data);
+      setSistemasUsers(response.data);
     } catch (error) {
-      console.error("Error fetching users");
+      console.error("Error fetching sistemas users");
     }
   };
 
