@@ -305,25 +305,29 @@ const TicketDetailPage = () => {
                       </Select>
                     </div>
 
-                    <div className="space-y-2">
-                      <Label>Estado</Label>
-                      <Select
-                        value={editData.status}
-                        onValueChange={(value) => setEditData({ ...editData, status: value })}
-                      >
-                        <SelectTrigger data-testid="edit-status-select">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {STATUSES.map((s) => (
-                            <SelectItem key={s} value={s}>{s}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+                    {/* Estado - Solo visible para Sistemas */}
+                    {isSistemas && (
+                      <div className="space-y-2">
+                        <Label>Estado <span className="text-xs text-blue-600">(Solo Sistemas)</span></Label>
+                        <Select
+                          value={editData.status}
+                          onValueChange={(value) => setEditData({ ...editData, status: value })}
+                        >
+                          <SelectTrigger data-testid="edit-status-select">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {STATUSES.map((s) => (
+                              <SelectItem key={s} value={s}>{s}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    )}
                   </div>
 
-                  {isAdmin && (
+                  {/* Prioridad y Asignación - Solo para Sistemas */}
+                  {isSistemas && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>Prioridad (Solo Admin)</Label>
