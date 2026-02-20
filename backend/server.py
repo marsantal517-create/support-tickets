@@ -602,6 +602,7 @@ async def add_comment(ticket_id: str, comment_data: CommentCreate, user: dict = 
 # Stats Routes
 @api_router.get("/stats", response_model=StatsResponse)
 async def get_stats(user: dict = Depends(get_current_user)):
+    database = get_db()
     query = {}
     if not user.get("is_admin"):
         query["$or"] = [
@@ -609,28 +610,28 @@ async def get_stats(user: dict = Depends(get_current_user)):
             {"assigned_to.id": user["id"]}
         ]
     
-    total = await db.tickets.count_documents(query)
+    total = await database.tickets.count_documents(query)
     
     # By status
     by_status = {}
     for status in TICKET_STATUSES:
         status_query = {**query, "status": status} if query else {"status": status}
-        by_status[status] = await db.tickets.count_documents(status_query)
+        by_status[status] = await database.tickets.count_documents(status_query)
     
     # By priority
     by_priority = {}
     for priority in PRIORITIES:
         priority_query = {**query, "priority": priority} if query else {"priority": priority}
-        by_priority[priority] = await db.tickets.count_documents(priority_query)
+        by_priority[priority] = await database.tickets.count_documents(priority_query)
     
     # By department
     by_department = {}
     for dept in DEPARTMENTS:
         dept_query = {**query, "created_by.department": dept} if query else {"created_by.department": dept}
-        by_department[dept] = await db.tickets.count_documents(dept_query)
+        by_department[dept] = await database.tickets.count_documents(dept_query)
     
     # Recent tickets
-    recent = await db.tickets.find(query, {"_id": 0}).sort("created_at", -1).limit(5).to_list(5)
+    recent = await database.tickets.find(query, {"_id": 0}).sort("created_at", -1).limit(5).to_list(5)
     
     return StatsResponse(
         total_tickets=total,
