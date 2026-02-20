@@ -200,21 +200,25 @@ async def add_ticket_history(ticket_id: str, user: dict, action: str, details: s
 
 # Initialize admin user
 async def init_admin_user():
-    admin_email = "sistemas@polylico.com"
-    existing = await db.users.find_one({"email": admin_email})
-    if not existing:
-        admin_user = {
-            "id": str(uuid.uuid4()),
-            "email": admin_email,
-            "password": hash_password("admin"),
-            "name": "Administrador Sistemas",
-            "department": "Sistemas",
-            "is_admin": True,
-            "is_active": True,
-            "created_at": datetime.now(timezone.utc).isoformat()
-        }
-        await db.users.insert_one(admin_user)
-        logging.info("Usuario administrador creado: sistemas@polylico.com")
+    try:
+        database = get_db()
+        admin_email = "sistemas@polylico.com"
+        existing = await database.users.find_one({"email": admin_email})
+        if not existing:
+            admin_user = {
+                "id": str(uuid.uuid4()),
+                "email": admin_email,
+                "password": hash_password("admin"),
+                "name": "Administrador Sistemas",
+                "department": "Sistemas",
+                "is_admin": True,
+                "is_active": True,
+                "created_at": datetime.now(timezone.utc).isoformat()
+            }
+            await database.users.insert_one(admin_user)
+            logging.info("Usuario administrador creado: sistemas@polylico.com")
+    except Exception as e:
+        logging.error(f"Error initializing admin user: {e}")
 
 # Initialize sample data
 async def init_sample_data():
