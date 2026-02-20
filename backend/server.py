@@ -222,32 +222,34 @@ async def init_admin_user():
 
 # Initialize sample data
 async def init_sample_data():
-    # Check if data exists
-    ticket_count = await db.tickets.count_documents({})
-    if ticket_count > 0:
-        return
-    
-    # Create phantom users
-    phantom_users = [
-        {"id": str(uuid.uuid4()), "email": "juan.perez@polylico.com", "name": "Juan Pérez", "department": "Producción", "is_admin": False, "is_active": True},
-        {"id": str(uuid.uuid4()), "email": "maria.garcia@polylico.com", "name": "María García", "department": "Ventas", "is_admin": False, "is_active": True},
-        {"id": str(uuid.uuid4()), "email": "carlos.lopez@polylico.com", "name": "Carlos López", "department": "Almacén", "is_admin": False, "is_active": True},
-        {"id": str(uuid.uuid4()), "email": "ana.martinez@polylico.com", "name": "Ana Martínez", "department": "RH", "is_admin": False, "is_active": True},
-        {"id": str(uuid.uuid4()), "email": "roberto.sanchez@polylico.com", "name": "Roberto Sánchez", "department": "Operaciones", "is_admin": False, "is_active": True},
-        {"id": str(uuid.uuid4()), "email": "laura.rodriguez@polylico.com", "name": "Laura Rodríguez", "department": "Calidad", "is_admin": False, "is_active": True},
-        {"id": str(uuid.uuid4()), "email": "miguel.hernandez@polylico.com", "name": "Miguel Hernández", "department": "Extrusión", "is_admin": False, "is_active": True},
-        {"id": str(uuid.uuid4()), "email": "sofia.torres@polylico.com", "name": "Sofía Torres", "department": "Contabilidad", "is_admin": False, "is_active": True},
-    ]
-    
-    for user in phantom_users:
-        user["password"] = hash_password("password123")
-        user["created_at"] = datetime.now(timezone.utc).isoformat()
-        existing = await db.users.find_one({"email": user["email"]})
-        if not existing:
-            await db.users.insert_one(user)
-    
-    # Get admin user for assignments
-    admin = await db.users.find_one({"email": "sistemas@polylico.com"}, {"_id": 0})
+    try:
+        database = get_db()
+        # Check if data exists
+        ticket_count = await database.tickets.count_documents({})
+        if ticket_count > 0:
+            return
+        
+        # Create phantom users
+        phantom_users = [
+            {"id": str(uuid.uuid4()), "email": "juan.perez@polylico.com", "name": "Juan Pérez", "department": "Producción", "is_admin": False, "is_active": True},
+            {"id": str(uuid.uuid4()), "email": "maria.garcia@polylico.com", "name": "María García", "department": "Ventas", "is_admin": False, "is_active": True},
+            {"id": str(uuid.uuid4()), "email": "carlos.lopez@polylico.com", "name": "Carlos López", "department": "Almacén", "is_admin": False, "is_active": True},
+            {"id": str(uuid.uuid4()), "email": "ana.martinez@polylico.com", "name": "Ana Martínez", "department": "RH", "is_admin": False, "is_active": True},
+            {"id": str(uuid.uuid4()), "email": "roberto.sanchez@polylico.com", "name": "Roberto Sánchez", "department": "Operaciones", "is_admin": False, "is_active": True},
+            {"id": str(uuid.uuid4()), "email": "laura.rodriguez@polylico.com", "name": "Laura Rodríguez", "department": "Calidad", "is_admin": False, "is_active": True},
+            {"id": str(uuid.uuid4()), "email": "miguel.hernandez@polylico.com", "name": "Miguel Hernández", "department": "Extrusión", "is_admin": False, "is_active": True},
+            {"id": str(uuid.uuid4()), "email": "sofia.torres@polylico.com", "name": "Sofía Torres", "department": "Contabilidad", "is_admin": False, "is_active": True},
+        ]
+        
+        for user in phantom_users:
+            user["password"] = hash_password("password123")
+            user["created_at"] = datetime.now(timezone.utc).isoformat()
+            existing = await database.users.find_one({"email": user["email"]})
+            if not existing:
+                await database.users.insert_one(user)
+        
+        # Get admin user for assignments
+        admin = await database.users.find_one({"email": "sistemas@polylico.com"}, {"_id": 0})
     
     # Create sample tickets
     sample_tickets = [
