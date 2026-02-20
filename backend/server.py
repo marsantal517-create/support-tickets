@@ -291,14 +291,17 @@ async def init_sample_data():
                 }
             ]
         }
-        await db.tickets.insert_one(ticket)
+        await database.tickets.insert_one(ticket)
     
-    logging.info("Datos de ejemplo creados")
+        logging.info("Datos de ejemplo creados")
+    except Exception as e:
+        logging.error(f"Error initializing sample data: {e}")
 
 # Auth Routes
 @api_router.post("/auth/login", response_model=LoginResponse)
 async def login(request: LoginRequest):
-    user = await db.users.find_one({"email": request.email}, {"_id": 0})
+    database = get_db()
+    user = await database.users.find_one({"email": request.email}, {"_id": 0})
     if not user or not verify_password(request.password, user["password"]):
         raise HTTPException(status_code=401, detail="Credenciales inválidas")
     if not user.get("is_active", True):
