@@ -241,16 +241,16 @@ const NewTicketPage = () => {
               </CardContent>
             </Card>
 
-            {/* Admin Mode Toggle */}
-            {isAdmin && (
-              <Card className="border-amber-200 bg-amber-50/50">
+            {/* Admin Mode Toggle - Solo para Sistemas */}
+            {isSistemas && (
+              <Card className="border-blue-200 bg-blue-50/50">
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <Shield className="h-5 w-5 text-amber-600" />
+                      <Shield className="h-5 w-5 text-blue-600" />
                       <div>
-                        <p className="font-medium text-amber-900">Modo Administrador</p>
-                        <p className="text-sm text-amber-700">
+                        <p className="font-medium text-blue-900">Modo Sistemas</p>
+                        <p className="text-sm text-blue-700">
                           Habilita edición completa de todos los campos
                         </p>
                       </div>
