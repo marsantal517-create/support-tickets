@@ -339,7 +339,8 @@ async def get_me(user: dict = Depends(get_current_user)):
 # User Management Routes (Admin only)
 @api_router.post("/users", response_model=UserResponse)
 async def create_user(user_data: UserCreate, admin: dict = Depends(get_admin_user)):
-    existing = await db.users.find_one({"email": user_data.email})
+    database = get_db()
+    existing = await database.users.find_one({"email": user_data.email})
     if existing:
         raise HTTPException(status_code=400, detail="El email ya está registrado")
     
@@ -356,52 +357,58 @@ async def create_user(user_data: UserCreate, admin: dict = Depends(get_admin_use
         "is_active": True,
         "created_at": datetime.now(timezone.utc).isoformat()
     }
-    await db.users.insert_one(new_user)
+    await database.users.insert_one(new_user)
     return UserResponse(**{k: v for k, v in new_user.items() if k != "password"})
 
 @api_router.get("/users", response_model=List[UserResponse])
 async def get_users(admin: dict = Depends(get_admin_user)):
-    users = await db.users.find({}, {"_id": 0, "password": 0}).to_list(1000)
+    database = get_db()
+    users = await database.users.find({}, {"_id": 0, "password": 0}).to_list(1000)
     return [UserResponse(**u) for u in users]
 
 @api_router.get("/users/active", response_model=List[UserResponse])
 async def get_active_users(user: dict = Depends(get_current_user)):
-    users = await db.users.find({"is_active": True}, {"_id": 0, "password": 0}).to_list(1000)
+    database = get_db()
+    users = await database.users.find({"is_active": True}, {"_id": 0, "password": 0}).to_list(1000)
     return [UserResponse(**u) for u in users]
 
 @api_router.get("/users/{user_id}", response_model=UserResponse)
 async def get_user(user_id: str, admin: dict = Depends(get_admin_user)):
-    user = await db.users.find_one({"id": user_id}, {"_id": 0, "password": 0})
+    database = get_db()
+    user = await database.users.find_one({"id": user_id}, {"_id": 0, "password": 0})
     if not user:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
     return UserResponse(**user)
 
 @api_router.put("/users/{user_id}", response_model=UserResponse)
 async def update_user(user_id: str, user_data: UserUpdate, admin: dict = Depends(get_admin_user)):
+    database = get_db()
     update_dict = {k: v for k, v in user_data.model_dump().items() if v is not None}
     if not update_dict:
         raise HTTPException(status_code=400, detail="No hay datos para actualizar")
     
-    result = await db.users.update_one({"id": user_id}, {"$set": update_dict})
+    result = await database.users.update_one({"id": user_id}, {"$set": update_dict})
     if result.modified_count == 0:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
     
-    user = await db.users.find_one({"id": user_id}, {"_id": 0, "password": 0})
+    user = await database.users.find_one({"id": user_id}, {"_id": 0, "password": 0})
     return UserResponse(**user)
 
 @api_router.put("/users/{user_id}/password")
 async def update_user_password(user_id: str, password_data: UserPasswordUpdate, admin: dict = Depends(get_admin_user)):
+    database = get_db()
     hashed = hash_password(password_data.password)
-    result = await db.users.update_one({"id": user_id}, {"$set": {"password": hashed}})
+    result = await database.users.update_one({"id": user_id}, {"$set": {"password": hashed}})
     if result.modified_count == 0:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
     return {"message": "Contraseña actualizada correctamente"}
 
 @api_router.delete("/users/{user_id}")
 async def delete_user(user_id: str, admin: dict = Depends(get_admin_user)):
+    database = get_db()
     if admin["id"] == user_id:
         raise HTTPException(status_code=400, detail="No puedes eliminar tu propia cuenta")
-    result = await db.users.delete_one({"id": user_id})
+    result = await database.users.delete_one({"id": user_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
     return {"message": "Usuario eliminado correctamente"}
