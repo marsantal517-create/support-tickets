@@ -330,7 +330,7 @@ const TicketDetailPage = () => {
                   {isSistemas && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label>Prioridad (Solo Admin)</Label>
+                        <Label>Prioridad <span className="text-xs text-blue-600">(Solo Sistemas)</span></Label>
                         <Select
                           value={editData.priority}
                           onValueChange={(value) => setEditData({ ...editData, priority: value })}
@@ -347,7 +347,7 @@ const TicketDetailPage = () => {
                       </div>
 
                       <div className="space-y-2">
-                        <Label>Asignar a</Label>
+                        <Label>Asignar a <span className="text-xs text-blue-600">(Solo personal de Sistemas)</span></Label>
                         <Select
                           value={editData.assigned_to || ""}
                           onValueChange={(value) => setEditData({ ...editData, assigned_to: value })}
@@ -357,9 +357,9 @@ const TicketDetailPage = () => {
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="">Sin asignar</SelectItem>
-                            {users.map((u) => (
+                            {sistemasUsers.map((u) => (
                               <SelectItem key={u.id} value={u.id}>
-                                {u.name} - {u.department}
+                                {u.name}
                               </SelectItem>
                             ))}
                           </SelectContent>
