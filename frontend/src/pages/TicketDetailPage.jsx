@@ -201,6 +201,9 @@ const TicketDetailPage = () => {
 
   if (!ticket) return null;
 
+  // Only show edit button if user is Sistemas or is the ticket owner
+  const canEdit = isSistemas || isTicketOwner;
+
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-fade-in" data-testid="ticket-detail-page">
       {/* Header */}
@@ -225,7 +228,7 @@ const TicketDetailPage = () => {
           </div>
         </div>
         
-        {!editing ? (
+        {!editing && canEdit ? (
           <Button
             onClick={() => setEditing(true)}
             variant="outline"
