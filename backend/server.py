@@ -167,7 +167,8 @@ def decode_token(token: str) -> dict:
 
 async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
     payload = decode_token(credentials.credentials)
-    user = await db.users.find_one({"id": payload["user_id"]}, {"_id": 0})
+    database = get_db()
+    user = await database.users.find_one({"id": payload["user_id"]}, {"_id": 0})
     if not user or not user.get("is_active", True):
         raise HTTPException(status_code=401, detail="Usuario no autorizado")
     return user
@@ -181,10 +182,12 @@ def get_priority_from_category(category: str) -> str:
     return CATEGORIES.get(category, "Media")
 
 async def generate_ticket_number() -> str:
-    count = await db.tickets.count_documents({})
+    database = get_db()
+    count = await database.tickets.count_documents({})
     return f"TKT-{str(count + 1).zfill(6)}"
 
 async def add_ticket_history(ticket_id: str, user: dict, action: str, details: str):
+    database = get_db()
     history_entry = {
         "id": str(uuid.uuid4()),
         "action": action,
@@ -193,7 +196,7 @@ async def add_ticket_history(ticket_id: str, user: dict, action: str, details: s
         "user_name": user["name"],
         "timestamp": datetime.now(timezone.utc).isoformat()
     }
-    await db.tickets.update_one(
+    await database.tickets.update_one(
         {"id": ticket_id},
         {"$push": {"history": history_entry}}
     )
