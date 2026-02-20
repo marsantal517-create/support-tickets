@@ -254,48 +254,48 @@ async def init_sample_data():
         # Get admin user for assignments
         admin = await database.users.find_one({"email": "sistemas@polylico.com"}, {"_id": 0})
     
-    # Create sample tickets
-    sample_tickets = [
-        {"title": "Computadora no enciende", "category": "Incidencia", "description": "Mi equipo de cómputo no enciende desde ayer, necesito soporte urgente.", "status": "Nuevo", "created_by_idx": 0},
-        {"title": "Solicitud de nuevo equipo", "category": "Solicitud de servicio", "description": "Requiero un monitor adicional para mi estación de trabajo.", "status": "En Proceso", "created_by_idx": 1, "assigned": True},
-        {"title": "Sistema ERP caído", "category": "Incidencia crítica", "description": "El sistema ERP no responde, toda la operación está detenida.", "status": "En Proceso", "created_by_idx": 2, "assigned": True},
-        {"title": "Acceso a carpeta compartida", "category": "Solicitud de acceso", "description": "Necesito acceso a la carpeta de reportes de ventas.", "status": "Pendiente", "created_by_idx": 3},
-        {"title": "Actualización de antivirus", "category": "Mantenimiento preventivo", "description": "Programar actualización de antivirus en todos los equipos.", "status": "Resuelto", "created_by_idx": 4, "assigned": True},
-        {"title": "Cambio de contraseña", "category": "Cambio", "description": "Olvidé mi contraseña del correo corporativo.", "status": "Cerrado", "created_by_idx": 5, "assigned": True},
-        {"title": "Impresora sin tóner", "category": "Problema", "description": "La impresora del área de calidad no imprime, posible falta de tóner.", "status": "Nuevo", "created_by_idx": 5},
-        {"title": "Alta de nuevo empleado", "category": "Alta / Baja / Movimiento", "description": "Se requiere crear cuenta para nuevo empleado en el departamento de Ventas.", "status": "En Proceso", "created_by_idx": 3, "assigned": True},
-        {"title": "Falla en red WiFi", "category": "Incidencia", "description": "La red WiFi en el área de producción está muy lenta.", "status": "Pendiente", "created_by_idx": 6},
-        {"title": "Respaldo de información", "category": "Otro", "description": "Necesito respaldar información importante antes de formatear mi equipo.", "status": "Nuevo", "created_by_idx": 7},
-    ]
-    
-    for i, ticket_data in enumerate(sample_tickets):
-        creator = phantom_users[ticket_data["created_by_idx"]]
-        ticket = {
-            "id": str(uuid.uuid4()),
-            "ticket_number": f"TKT-{str(i + 1).zfill(6)}",
-            "title": ticket_data["title"],
-            "category": ticket_data["category"],
-            "priority": get_priority_from_category(ticket_data["category"]),
-            "status": ticket_data["status"],
-            "description": ticket_data["description"],
-            "created_by": {"id": creator["id"], "name": creator["name"], "email": creator["email"], "department": creator["department"]},
-            "assigned_to": {"id": admin["id"], "name": admin["name"], "email": admin["email"], "department": admin["department"]} if ticket_data.get("assigned") and admin else None,
-            "created_at": (datetime.now(timezone.utc) - timedelta(days=10-i, hours=i*2)).isoformat(),
-            "updated_at": datetime.now(timezone.utc).isoformat(),
-            "comments": [],
-            "history": [
-                {
-                    "id": str(uuid.uuid4()),
-                    "action": "Ticket creado",
-                    "details": f"Ticket creado por {creator['name']}",
-                    "user_id": creator["id"],
-                    "user_name": creator["name"],
-                    "timestamp": (datetime.now(timezone.utc) - timedelta(days=10-i, hours=i*2)).isoformat()
-                }
-            ]
-        }
-        await database.tickets.insert_one(ticket)
-    
+        # Create sample tickets
+        sample_tickets = [
+            {"title": "Computadora no enciende", "category": "Incidencia", "description": "Mi equipo de cómputo no enciende desde ayer, necesito soporte urgente.", "status": "Nuevo", "created_by_idx": 0},
+            {"title": "Solicitud de nuevo equipo", "category": "Solicitud de servicio", "description": "Requiero un monitor adicional para mi estación de trabajo.", "status": "En Proceso", "created_by_idx": 1, "assigned": True},
+            {"title": "Sistema ERP caído", "category": "Incidencia crítica", "description": "El sistema ERP no responde, toda la operación está detenida.", "status": "En Proceso", "created_by_idx": 2, "assigned": True},
+            {"title": "Acceso a carpeta compartida", "category": "Solicitud de acceso", "description": "Necesito acceso a la carpeta de reportes de ventas.", "status": "Pendiente", "created_by_idx": 3},
+            {"title": "Actualización de antivirus", "category": "Mantenimiento preventivo", "description": "Programar actualización de antivirus en todos los equipos.", "status": "Resuelto", "created_by_idx": 4, "assigned": True},
+            {"title": "Cambio de contraseña", "category": "Cambio", "description": "Olvidé mi contraseña del correo corporativo.", "status": "Cerrado", "created_by_idx": 5, "assigned": True},
+            {"title": "Impresora sin tóner", "category": "Problema", "description": "La impresora del área de calidad no imprime, posible falta de tóner.", "status": "Nuevo", "created_by_idx": 5},
+            {"title": "Alta de nuevo empleado", "category": "Alta / Baja / Movimiento", "description": "Se requiere crear cuenta para nuevo empleado en el departamento de Ventas.", "status": "En Proceso", "created_by_idx": 3, "assigned": True},
+            {"title": "Falla en red WiFi", "category": "Incidencia", "description": "La red WiFi en el área de producción está muy lenta.", "status": "Pendiente", "created_by_idx": 6},
+            {"title": "Respaldo de información", "category": "Otro", "description": "Necesito respaldar información importante antes de formatear mi equipo.", "status": "Nuevo", "created_by_idx": 7},
+        ]
+        
+        for i, ticket_data in enumerate(sample_tickets):
+            creator = phantom_users[ticket_data["created_by_idx"]]
+            ticket = {
+                "id": str(uuid.uuid4()),
+                "ticket_number": f"TKT-{str(i + 1).zfill(6)}",
+                "title": ticket_data["title"],
+                "category": ticket_data["category"],
+                "priority": get_priority_from_category(ticket_data["category"]),
+                "status": ticket_data["status"],
+                "description": ticket_data["description"],
+                "created_by": {"id": creator["id"], "name": creator["name"], "email": creator["email"], "department": creator["department"]},
+                "assigned_to": {"id": admin["id"], "name": admin["name"], "email": admin["email"], "department": admin["department"]} if ticket_data.get("assigned") and admin else None,
+                "created_at": (datetime.now(timezone.utc) - timedelta(days=10-i, hours=i*2)).isoformat(),
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+                "comments": [],
+                "history": [
+                    {
+                        "id": str(uuid.uuid4()),
+                        "action": "Ticket creado",
+                        "details": f"Ticket creado por {creator['name']}",
+                        "user_id": creator["id"],
+                        "user_name": creator["name"],
+                        "timestamp": (datetime.now(timezone.utc) - timedelta(days=10-i, hours=i*2)).isoformat()
+                    }
+                ]
+            }
+            await database.tickets.insert_one(ticket)
+        
         logging.info("Datos de ejemplo creados")
     except Exception as e:
         logging.error(f"Error initializing sample data: {e}")
