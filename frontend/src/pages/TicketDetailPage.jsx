@@ -55,7 +55,7 @@ const TicketDetailPage = () => {
   const { user, token, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [ticket, setTicket] = useState(null);
-  const [users, setUsers] = useState([]);
+  const [sistemasUsers, setSistemasUsers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editing, setEditing] = useState(false);
