@@ -63,9 +63,13 @@ const TicketDetailPage = () => {
   const [sendingComment, setSendingComment] = useState(false);
   const [editData, setEditData] = useState({});
 
+  // Check if user is from Sistemas department
+  const isSistemas = user?.department === "Sistemas" || isAdmin;
+  const isTicketOwner = ticket?.created_by?.id === user?.id;
+
   useEffect(() => {
     fetchTicket();
-    if (isAdmin) fetchUsers();
+    if (isSistemas) fetchSistemasUsers();
   }, [id]);
 
   const fetchTicket = async () => {
@@ -83,14 +87,14 @@ const TicketDetailPage = () => {
     }
   };
 
-  const fetchUsers = async () => {
+  const fetchSistemasUsers = async () => {
     try {
-      const response = await axios.get(`${API}/users/active`, {
+      const response = await axios.get(`${API}/users/sistemas`, {
         headers: { Authorization: `Bearer ${token}` }
       });
-      setUsers(response.data);
+      setSistemasUsers(response.data);
     } catch (error) {
-      console.error("Error fetching users");
+      console.error("Error fetching sistemas users");
     }
   };
 
