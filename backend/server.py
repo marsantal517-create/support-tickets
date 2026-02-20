@@ -643,42 +643,75 @@ async def add_comment(ticket_id: str, comment_data: CommentCreate, user: dict = 
 @api_router.get("/stats", response_model=StatsResponse)
 async def get_stats(user: dict = Depends(get_current_user)):
     database = get_db()
-    query = {}
+    match_query = {}
     if not user.get("is_admin"):
-        query["$or"] = [
+        match_query["$or"] = [
             {"created_by.id": user["id"]},
             {"assigned_to.id": user["id"]}
         ]
     
-    total = await database.tickets.count_documents(query)
+    # Use aggregation pipeline for optimized single query
+    pipeline = [
+        {"$match": match_query} if match_query else {"$match": {}},
+        {"$facet": {
+            "total": [{"$count": "count"}],
+            "by_status": [
+                {"$group": {"_id": "$status", "count": {"$sum": 1}}}
+            ],
+            "by_priority": [
+                {"$group": {"_id": "$priority", "count": {"$sum": 1}}}
+            ],
+            "by_department": [
+                {"$group": {"_id": "$created_by.department", "count": {"$sum": 1}}}
+            ],
+            "recent": [
+                {"$sort": {"created_at": -1}},
+                {"$limit": 5},
+                {"$project": {"_id": 0}}
+            ]
+        }}
+    ]
     
-    # By status
-    by_status = {}
-    for status in TICKET_STATUSES:
-        status_query = {**query, "status": status} if query else {"status": status}
-        by_status[status] = await database.tickets.count_documents(status_query)
+    result = await database.tickets.aggregate(pipeline).to_list(1)
     
-    # By priority
-    by_priority = {}
-    for priority in PRIORITIES:
-        priority_query = {**query, "priority": priority} if query else {"priority": priority}
-        by_priority[priority] = await database.tickets.count_documents(priority_query)
+    if not result:
+        return StatsResponse(
+            total_tickets=0,
+            by_status={s: 0 for s in TICKET_STATUSES},
+            by_priority={p: 0 for p in PRIORITIES},
+            by_department={d: 0 for d in DEPARTMENTS},
+            recent_tickets=[]
+        )
     
-    # By department
-    by_department = {}
-    for dept in DEPARTMENTS:
-        dept_query = {**query, "created_by.department": dept} if query else {"created_by.department": dept}
-        by_department[dept] = await database.tickets.count_documents(dept_query)
+    data = result[0]
     
-    # Recent tickets
-    recent = await database.tickets.find(query, {"_id": 0}).sort("created_at", -1).limit(5).to_list(5)
+    # Process total
+    total = data["total"][0]["count"] if data["total"] else 0
+    
+    # Process by_status
+    by_status = {s: 0 for s in TICKET_STATUSES}
+    for item in data["by_status"]:
+        if item["_id"] in by_status:
+            by_status[item["_id"]] = item["count"]
+    
+    # Process by_priority
+    by_priority = {p: 0 for p in PRIORITIES}
+    for item in data["by_priority"]:
+        if item["_id"] in by_priority:
+            by_priority[item["_id"]] = item["count"]
+    
+    # Process by_department
+    by_department = {d: 0 for d in DEPARTMENTS}
+    for item in data["by_department"]:
+        if item["_id"] in by_department:
+            by_department[item["_id"]] = item["count"]
     
     return StatsResponse(
         total_tickets=total,
         by_status=by_status,
         by_priority=by_priority,
         by_department=by_department,
-        recent_tickets=recent
+        recent_tickets=data["recent"]
     )
 
 # Constants endpoints
