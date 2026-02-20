@@ -216,9 +216,11 @@ const NewTicketPage = () => {
                   />
                 </div>
 
-                {isAdmin && (
+                {isSistemas && (
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium">Asignar a</Label>
+                    <Label className="text-sm font-medium">
+                      Asignar a <span className="text-xs text-blue-600">(Solo personal de Sistemas)</span>
+                    </Label>
                     <Select
                       value={formData.assigned_to}
                       onValueChange={(value) => setFormData({ ...formData, assigned_to: value })}
@@ -227,9 +229,9 @@ const NewTicketPage = () => {
                         <SelectValue placeholder="Sin asignar" />
                       </SelectTrigger>
                       <SelectContent>
-                        {users.map((u) => (
+                        {sistemasUsers.map((u) => (
                           <SelectItem key={u.id} value={u.id}>
-                            {u.name} - {u.department}
+                            {u.name}
                           </SelectItem>
                         ))}
                       </SelectContent>
