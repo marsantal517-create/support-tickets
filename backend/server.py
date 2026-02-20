@@ -371,15 +371,25 @@ async def create_user(user_data: UserCreate, admin: dict = Depends(get_admin_use
     return UserResponse(**{k: v for k, v in new_user.items() if k != "password"})
 
 @api_router.get("/users", response_model=List[UserResponse])
-async def get_users(admin: dict = Depends(get_admin_user)):
+async def get_users(
+    admin: dict = Depends(get_admin_user),
+    skip: int = 0,
+    limit: int = 50
+):
     database = get_db()
-    users = await database.users.find({}, {"_id": 0, "password": 0}).to_list(1000)
+    limit = min(limit, 100)  # Cap at 100
+    users = await database.users.find({}, {"_id": 0, "password": 0}).skip(skip).limit(limit).to_list(limit)
     return [UserResponse(**u) for u in users]
 
 @api_router.get("/users/active", response_model=List[UserResponse])
-async def get_active_users(user: dict = Depends(get_current_user)):
+async def get_active_users(
+    user: dict = Depends(get_current_user),
+    skip: int = 0,
+    limit: int = 50
+):
     database = get_db()
-    users = await database.users.find({"is_active": True}, {"_id": 0, "password": 0}).to_list(1000)
+    limit = min(limit, 100)  # Cap at 100
+    users = await database.users.find({"is_active": True}, {"_id": 0, "password": 0}).skip(skip).limit(limit).to_list(limit)
     return [UserResponse(**u) for u in users]
 
 @api_router.get("/users/sistemas", response_model=List[UserResponse])
@@ -389,7 +399,7 @@ async def get_sistemas_users(user: dict = Depends(get_current_user)):
     users = await database.users.find(
         {"is_active": True, "department": "Sistemas"}, 
         {"_id": 0, "password": 0}
-    ).to_list(1000)
+    ).to_list(50)  # Sistemas dept won't have more than 50 users
     return [UserResponse(**u) for u in users]
 
 @api_router.get("/users/{user_id}", response_model=UserResponse)
