@@ -382,6 +382,16 @@ async def get_active_users(user: dict = Depends(get_current_user)):
     users = await database.users.find({"is_active": True}, {"_id": 0, "password": 0}).to_list(1000)
     return [UserResponse(**u) for u in users]
 
+@api_router.get("/users/sistemas", response_model=List[UserResponse])
+async def get_sistemas_users(user: dict = Depends(get_current_user)):
+    """Get only users from Sistemas department for ticket assignment"""
+    database = get_db()
+    users = await database.users.find(
+        {"is_active": True, "department": "Sistemas"}, 
+        {"_id": 0, "password": 0}
+    ).to_list(1000)
+    return [UserResponse(**u) for u in users]
+
 @api_router.get("/users/{user_id}", response_model=UserResponse)
 async def get_user(user_id: str, admin: dict = Depends(get_admin_user)):
     database = get_db()
