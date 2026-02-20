@@ -665,6 +665,7 @@ async def export_tickets_excel(
     department: Optional[str] = None,
     user: dict = Depends(get_current_user)
 ):
+    database = get_db()
     query = {}
     if not user.get("is_admin"):
         query["$or"] = [{"created_by.id": user["id"]}, {"assigned_to.id": user["id"]}]
@@ -673,7 +674,7 @@ async def export_tickets_excel(
     if department:
         query["created_by.department"] = department
     
-    tickets = await db.tickets.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    tickets = await database.tickets.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
     
     output = BytesIO()
     workbook = xlsxwriter.Workbook(output)
