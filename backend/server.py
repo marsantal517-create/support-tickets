@@ -499,12 +499,13 @@ async def get_tickets(
         else:
             query = search_query
     
-    tickets = await db.tickets.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
+    tickets = await get_db().tickets.find(query, {"_id": 0}).sort("created_at", -1).to_list(1000)
     return [TicketResponse(**t) for t in tickets]
 
 @api_router.get("/tickets/{ticket_id}", response_model=TicketResponse)
 async def get_ticket(ticket_id: str, user: dict = Depends(get_current_user)):
-    ticket = await db.tickets.find_one({"id": ticket_id}, {"_id": 0})
+    database = get_db()
+    ticket = await database.tickets.find_one({"id": ticket_id}, {"_id": 0})
     if not ticket:
         raise HTTPException(status_code=404, detail="Ticket no encontrado")
     
@@ -517,7 +518,8 @@ async def get_ticket(ticket_id: str, user: dict = Depends(get_current_user)):
 
 @api_router.put("/tickets/{ticket_id}", response_model=TicketResponse)
 async def update_ticket(ticket_id: str, ticket_data: TicketUpdate, user: dict = Depends(get_current_user)):
-    ticket = await db.tickets.find_one({"id": ticket_id}, {"_id": 0})
+    database = get_db()
+    ticket = await database.tickets.find_one({"id": ticket_id}, {"_id": 0})
     if not ticket:
         raise HTTPException(status_code=404, detail="Ticket no encontrado")
     
@@ -552,7 +554,7 @@ async def update_ticket(ticket_id: str, ticket_data: TicketUpdate, user: dict = 
             update_dict["assigned_to"] = None
             history_entries.append("Asignación removida")
         elif ticket_data.assigned_to != (ticket.get("assigned_to", {}) or {}).get("id"):
-            assigned_user = await db.users.find_one({"id": ticket_data.assigned_to}, {"_id": 0, "password": 0})
+            assigned_user = await database.users.find_one({"id": ticket_data.assigned_to}, {"_id": 0, "password": 0})
             if assigned_user:
                 update_dict["assigned_to"] = {"id": assigned_user["id"], "name": assigned_user["name"], "email": assigned_user["email"], "department": assigned_user["department"]}
                 history_entries.append(f"Ticket asignado a {assigned_user['name']}")
@@ -564,14 +566,15 @@ async def update_ticket(ticket_id: str, ticket_data: TicketUpdate, user: dict = 
         for detail in history_entries:
             await add_ticket_history(ticket_id, user, "Actualización", detail)
         
-        await db.tickets.update_one({"id": ticket_id}, {"$set": update_dict})
+        await database.tickets.update_one({"id": ticket_id}, {"$set": update_dict})
     
-    updated_ticket = await db.tickets.find_one({"id": ticket_id}, {"_id": 0})
+    updated_ticket = await database.tickets.find_one({"id": ticket_id}, {"_id": 0})
     return TicketResponse(**updated_ticket)
 
 @api_router.post("/tickets/{ticket_id}/comments")
 async def add_comment(ticket_id: str, comment_data: CommentCreate, user: dict = Depends(get_current_user)):
-    ticket = await db.tickets.find_one({"id": ticket_id})
+    database = get_db()
+    ticket = await database.tickets.find_one({"id": ticket_id})
     if not ticket:
         raise HTTPException(status_code=404, detail="Ticket no encontrado")
     
@@ -584,7 +587,7 @@ async def add_comment(ticket_id: str, comment_data: CommentCreate, user: dict = 
         "created_at": datetime.now(timezone.utc).isoformat()
     }
     
-    await db.tickets.update_one(
+    await database.tickets.update_one(
         {"id": ticket_id},
         {
             "$push": {"comments": comment},
