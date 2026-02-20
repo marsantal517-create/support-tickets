@@ -533,39 +533,59 @@ async def update_ticket(ticket_id: str, ticket_data: TicketUpdate, user: dict = 
     if not ticket:
         raise HTTPException(status_code=404, detail="Ticket no encontrado")
     
+    # Check if user is from Sistemas or admin for management actions
+    is_sistemas = is_sistemas_user(user)
+    is_ticket_owner = ticket["created_by"]["id"] == user["id"]
+    
     update_dict = {}
     history_entries = []
     
+    # Title and description can be edited by owner or Sistemas
     if ticket_data.title and ticket_data.title != ticket["title"]:
+        if not is_sistemas and not is_ticket_owner:
+            raise HTTPException(status_code=403, detail="Solo puedes editar tus propios tickets")
         update_dict["title"] = ticket_data.title
         history_entries.append(f"Título cambiado de '{ticket['title']}' a '{ticket_data.title}'")
     
     if ticket_data.category and ticket_data.category != ticket["category"]:
+        if not is_sistemas and not is_ticket_owner:
+            raise HTTPException(status_code=403, detail="Solo puedes editar tus propios tickets")
         update_dict["category"] = ticket_data.category
-        # Update priority based on category (only admins can override)
-        if not user.get("is_admin"):
+        if not is_sistemas:
             update_dict["priority"] = get_priority_from_category(ticket_data.category)
         history_entries.append(f"Categoría cambiada de '{ticket['category']}' a '{ticket_data.category}'")
     
-    if ticket_data.priority and user.get("is_admin") and ticket_data.priority != ticket["priority"]:
+    # Priority can only be changed by Sistemas
+    if ticket_data.priority and is_sistemas and ticket_data.priority != ticket["priority"]:
         update_dict["priority"] = ticket_data.priority
         history_entries.append(f"Prioridad cambiada de '{ticket['priority']}' a '{ticket_data.priority}'")
     
     if ticket_data.description and ticket_data.description != ticket["description"]:
+        if not is_sistemas and not is_ticket_owner:
+            raise HTTPException(status_code=403, detail="Solo puedes editar tus propios tickets")
         update_dict["description"] = ticket_data.description
         history_entries.append("Descripción actualizada")
     
+    # Status can ONLY be changed by Sistemas
     if ticket_data.status and ticket_data.status != ticket["status"]:
+        if not is_sistemas:
+            raise HTTPException(status_code=403, detail="Solo el departamento de Sistemas puede cambiar el estado del ticket")
         update_dict["status"] = ticket_data.status
         history_entries.append(f"Estado cambiado de '{ticket['status']}' a '{ticket_data.status}'")
     
+    # Assignment can ONLY be done by Sistemas
     if ticket_data.assigned_to is not None:
+        if not is_sistemas:
+            raise HTTPException(status_code=403, detail="Solo el departamento de Sistemas puede asignar tickets")
         if ticket_data.assigned_to == "":
             update_dict["assigned_to"] = None
             history_entries.append("Asignación removida")
         elif ticket_data.assigned_to != (ticket.get("assigned_to", {}) or {}).get("id"):
             assigned_user = await database.users.find_one({"id": ticket_data.assigned_to}, {"_id": 0, "password": 0})
             if assigned_user:
+                # Only allow assignment to Sistemas users
+                if assigned_user.get("department") != "Sistemas":
+                    raise HTTPException(status_code=400, detail="Los tickets solo pueden asignarse a usuarios del departamento de Sistemas")
                 update_dict["assigned_to"] = {"id": assigned_user["id"], "name": assigned_user["name"], "email": assigned_user["email"], "department": assigned_user["department"]}
                 history_entries.append(f"Ticket asignado a {assigned_user['name']}")
     
