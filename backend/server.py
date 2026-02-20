@@ -178,6 +178,16 @@ async def get_admin_user(user: dict = Depends(get_current_user)):
         raise HTTPException(status_code=403, detail="Acceso denegado. Se requieren permisos de administrador")
     return user
 
+def is_sistemas_user(user: dict) -> bool:
+    """Check if user belongs to Sistemas department or is admin"""
+    return user.get("department") == "Sistemas" or user.get("is_admin", False)
+
+async def get_sistemas_user(user: dict = Depends(get_current_user)):
+    """Only allow Sistemas department users to perform ticket management actions"""
+    if not is_sistemas_user(user):
+        raise HTTPException(status_code=403, detail="Solo el departamento de Sistemas puede gestionar tickets")
+    return user
+
 def get_priority_from_category(category: str) -> str:
     return CATEGORIES.get(category, "Media")
 
